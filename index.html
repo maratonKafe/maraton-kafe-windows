@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MARATON KAFE</title>
+<style>
+:root{
+ --bg:#071426;--panel:#10243d;--panel2:#132b47;--line:#254463;
+ --text:#eaf3ff;--muted:#9bb1c9;--blue:#168bce;--blue2:#36bafa;
+ --green:#20a66a;--red:#c93645;--yellow:#d49a2e;--shadow:0 8px 25px #0005
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}
+button{border:1px solid #34719d;border-radius:7px;background:#155b8c;color:#fff;padding:9px 12px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.14)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{background:#091a2d;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;width:100%;margin:5px 0 11px}
+textarea{min-height:82px;resize:vertical}
+label{display:block;font-size:13px;color:#bfd0e3}
+header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:#0b1c31;border-bottom:1px solid var(--line);gap:12px}
+.brand{font-size:25px;font-weight:900;letter-spacing:1.5px;color:#f3f8ff}
+.brand span{color:var(--blue2)}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.top-actions button{background:#142d49;border-color:#315371}
+.top-actions button.primary{background:#126da5}
+.app{max-width:1600px;margin:auto}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;padding:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.left{padding:14px;align-self:start}
+.panel-title{font-weight:800;font-size:17px;margin:0 0 12px;color:#e9f5ff}
+.selected-name{font-size:22px;font-weight:900;color:var(--blue2);margin-bottom:10px}
+.info-line{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #25415d;font-size:13px}
+.info-line span:first-child{color:var(--muted)}
+.info-line strong{text-align:right}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
+.actions button{font-size:12px;padding:10px 6px}
+.green{background:#16784f;border-color:#2ba978}.red{background:#a92c3b;border-color:#d44b5a}
+.yellow{background:#91651b;border-color:#c89532}.gray{background:#304861;border-color:#48647f}
+.blue{background:#126da5}
+.right{min-width:0;display:flex;flex-direction:column;gap:12px}
+.rooms-panel{padding:13px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.section-head h2{font-size:17px;margin:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.dot.free{background:var(--green)}.dot.busy{background:var(--red)}.dot.warn{background:var(--yellow)}
+.room-grid{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:12px}
+.room{border:1px solid #35516c;background:#0a1b2e;border-radius:9px;padding:9px;text-align:center;cursor:pointer;min-width:0;transition:.15s}
+.room:hover{transform:translateY(-2px);border-color:var(--blue2)}
+.room.selected{outline:2px solid var(--blue2);background:#143452}
+.screen{height:70px;border:5px solid #02070d;border-radius:5px;margin:0 auto 7px;max-width:150px;position:relative;overflow:hidden;background:linear-gradient(160deg,#31c37b 0%,#14824e 52%,#0b5739 100%)}
+.room.busy .screen{background:linear-gradient(160deg,#f34c59 0%,#b51e32 55%,#781526 100%)}
+.room.warn .screen{background:linear-gradient(160deg,#f5c54e 0%,#b77a19 55%,#79500f 100%)}
+.screen:after{content:"";position:absolute;left:-10%;top:0;width:120%;height:65%;background:linear-gradient(170deg,#ffffff66,#ffffff08);transform:skewY(-8deg)}
+.room-name{font-weight:900;font-size:14px}
+.room-status{font-size:11px;color:var(--muted);margin-top:4px}
+.room-time{font-size:13px;font-weight:800;color:#bceaff;margin-top:5px}
+.history{padding:12px;min-height:145px}
+.history-list{max-height:175px;overflow:auto}
+.history-row{font-size:12px;padding:6px 3px;border-bottom:1px solid #203b56;color:#d4e3f3}
+.history-row time{color:var(--blue2);font-weight:bold;margin-right:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#0a1b2e;border:1px solid var(--line);border-radius:8px;padding:10px}
+.stat span{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;color:var(--blue2);font-size:20px;margin-top:5px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:center;justify-content:center;padding:14px}
+.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#0d2036;border:1px solid #376083;border-radius:12px;padding:18px;box-shadow:0 20px 60px #0009}
+.modal h2{margin:0 0 15px;font-size:20px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.close-x{background:#304861}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu-grid button{padding:14px 8px;background:#142d49}
+.product-row,.cash-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #25415d}
+.product-row small,.cash-row small{display:block;color:var(--muted);margin-top:3px}
+.product-row button,.cash-row button{font-size:11px;padding:7px}
+.hidden{display:none!important}
+#login{width:min(360px,calc(100% - 30px));margin:70px auto;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:12px}
+#login h1{text-align:center;font-size:24px}
+#login h1 span{color:var(--blue2)}
+#login button{width:100%}
+.muted{color:var(--muted);font-size:12px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#153b5c;border:1px solid #3d83b1;color:white;padding:11px 16px;border-radius:8px;display:none;z-index:80;box-shadow:var(--shadow)}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ .left{order:2}.right{order:1}
+ .room-grid{grid-template-columns:repeat(3,minmax(85px,1fr))}
+ header{height:auto;align-items:flex-start;flex-direction:column}
+ .top-actions{width:100%}.top-actions button{flex:1}
+}
+@media(max-width:480px){
+ .room-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .screen{height:58px}
+ .stats{grid-template-columns:1fr 1fr}
+ .stats .stat:last-child{grid-column:span 2}
+ .brand{font-size:21px}
+}
+</style>
+</head>
+<body>
+<div id="login">
+ <h1>MARATON <span>KAFE</span></h1>
+ <p class="muted" style="text-align:center">YÖNETİM SİSTEMİ</p>
+ <label>Kullanıcı adı</label><input id="username" autocomplete="username">
+ <label>Şifre</label><input id="password" type="password" placeholder="Şifre" autocomplete="current-password">
+ <button onclick="login()">GİRİŞ YAP</button>
+ <p id="loginError" style="color:#ff8792;text-align:center"></p>
+</div>
+
+<div id="app" class="app hidden">
+<header>
+ <div><div class="brand">MARATON <span>KAFE</span></div><div class="muted">İNTERNET KAFE YÖNETİM SİSTEMİ</div></div>
+ <div class="top-actions">
+  <button onclick="openModal('settingsModal')">⚙ AYARLAR</button>
+  <button onclick="openReports()">▥ RAPORLAMA</button>
+  <button onclick="openModal('adisyonModal')">▣ ADİSYONLAR</button>
+  <button class="primary" onclick="openDisplayScreen()">▣ EKRAN OLARAK GÖSTER</button>
+  <button class="primary" onclick="openModal('menuModal')">☰ MENÜ</button>
+ </div>
+</header>
+
+<div class="layout">
+ <aside class="panel left">
+  <div class="panel-title">SEÇİLİ ODA</div>
+  <div id="selectedName" class="selected-name">Oda seçilmedi</div>
+  <div id="selectedInfo" class="muted">Detaylarını görmek için bir odaya tıkla.</div>
+  <div class="actions">
+   <button class="green" onclick="openSelectedRoom()">ODA AÇ</button>
+   <button class="blue" onclick="extendSelected()">SÜRE EKLE</button>
+   <button class="yellow" onclick="moveSelected()">ODA TAŞI</button>
+   <button class="red" onclick="closeSelected(false)">HESAP KES</button>
+   <button class="gray" onclick="closeSelected(true)">ÜCRETSİZ KAPAT</button>
+   <button onclick="addAdisyon()">ADİSYON EKLE</button>
+  </div>
+  <hr style="border-color:#254463;margin:16px 0">
+  <div class="panel-title">GÜNÜN ÖZETİ</div>
+  <div class="info-line"><span>Dolu oda</span><strong id="busyCount">0</strong></div>
+  <div class="info-line"><span>Boş oda</span><strong id="freeCount">18</strong></div>
+  <div class="info-line"><span>Bugünkü net</span><strong id="dailyTotal">0 TL</strong></div>
+  <div class="info-line"><span>Seçili oda adisyonu</span><strong id="selectedAdisyon">0 TL</strong></div>
+ </aside>
+
+ <section class="right">
+  <div class="stats">
+   <div class="stat"><span>BUGÜNKÜ GELİR</span><strong id="statIncome">0 TL</strong></div>
+   <div class="stat"><span>AKTİF OTURUM</span><strong id="statBusy">0</strong></div>
+   <div class="stat"><span>TOPLAM ODA</span><strong>18</strong></div>
+  </div>
+  <div class="panel rooms-panel">
+   <div class="section-head">
+    <h2>ODA DURUMLARI</h2>
+    <div class="legend"><span><i class="dot free"></i>Boş</span><span><i class="dot busy"></i>Dolu</span><span><i class="dot warn"></i>Son 5 dk</span></div>
+   </div>
+   <div id="roomGrid" class="room-grid"></div>
+  </div>
+  <div class="panel history">
+   <div class="section-head"><h2>GEÇMİŞ İŞLEMLER</h2><button class="gray" onclick="clearHistory()">Geçmişi Temizle</button></div>
+   <div id="historyList" class="history-list"></div>
+  </div>
+ </section>
+</div>
+</div>
+
+<div id="modalBackdrop" class="modal-backdrop" onclick="backdropClose(event)">
+ <div class="modal" id="modalBox">
+  <div class="modal-head"><h2 id="modalTitle">Menü</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+  <div id="modalContent"></div>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const DBKEY="maraton_kafe_desktop_preview_v2";
+const defaults={
+ rooms:[],products:[
+  {id:1,name:"Çay",price:15},{id:2,name:"Kahve",price:35},
+  {id:3,name:"Su",price:10},{id:4,name:"Tost",price:60}
+ ],
+ rates:{VIP:120,NORMAL:70,LOCA:90},cash:[],history:[],
+ voice:{m5:"Sayın müşterimiz, oda sürenizin bitmesine 5 dakika kalmıştır.",m1:"Sayın müşterimiz, oda sürenizin bitmesine 1 dakika kalmıştır. Lütfen hazırlığınızı yapınız.",m0:"Sayın müşterimiz, oda süreniz sona ermiştir. Lütfen kasaya uğrayınız.",v:1,rate:1,e5:true,e1:true,e0:true},
+ nextProduct:5
+};
+function makeRooms(){return Array.from({length:18},(_,i)=>({id:i+1,type:i<4?"VIP":i<8?"NORMAL":"LOCA",active:false,start:0,end:0,people:1,rate:0,adisyon:[],alerts:[]}))}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(DBKEY));
+  if(x&&Array.isArray(x.rooms)&&x.rooms.length===18)return {...defaults,...x,voice:{...defaults.voice,...x.voice},rates:{...defaults.rates,...x.rates}};
+ }catch(e){}
+ return {...defaults,rooms:makeRooms(),products:defaults.products.map(x=>({...x})),rates:{...defaults.rates},cash:[],history:[],voice:{...defaults.voice}};
+}
+let db=load(),selected=1,queue=[],speaking=false;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(DBKEY,JSON.stringify(db))}
+function tl(n){return Number(n||0).toLocaleString("tr-TR",{maximumFractionDigits:2})+" TL"}
+function room(id){return db.rooms.find(r=>r.id===Number(id))}
+function roomLabel(r){return (r.type==="VIP"?"VIP":r.type==="NORMAL"?"NORMAL":"LOCA")+" "+r.id}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function nowTime(){return new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+function toast(t){const x=$("toast");x.textContent=t;x.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>x.style.display="none",2600)}
+function login(){if($("username").value==="Maraton"&&$("password").value==="1834ns34"){$("login").classList.add("hidden");$("app").classList.remove("hidden");render();}else $("loginError").textContent="Kullanıcı adı veya şifre yanlış."}
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+function addHistory(text){db.history.unshift({time:Date.now(),text});db.history=db.history.slice(0,300);save()}
+function addCash(type,amount,note,payment=""){db.cash.unshift({time:Date.now(),type,amount:Number(amount)||0,note,payment,day:new Date().toLocaleDateString("tr-TR")});save()}
+function deleteCash(index){
+ const item=db.cash[index];if(!item)return;
+ if(!confirm(`Bu ${item.type.toLowerCase()} kaydı silinsin mi?\n${item.note} — ${tl(item.amount)}`))return;
+ db.cash.splice(index,1);save();render();toast("Kasa kaydı silindi.");openCashImpl();
+}
+function todayCash(){const d=new Date().toLocaleDateString("tr-TR");return db.cash.filter(x=>x.day===d)}
+function incomeToday(){return todayCash().filter(x=>x.type!=="Gider").reduce((s,x)=>s+x.amount,0)}
+function expensesToday(){return todayCash().filter(x=>x.type==="Gider").reduce((s,x)=>s+x.amount,0)}
+function render(){
+ renderRooms();renderSelected();renderHistory();
+ const busy=db.rooms.filter(r=>r.active).length;
+ $("busyCount").textContent=busy;$("freeCount").textContent=18-busy;
+ $("statBusy").textContent=busy;$("statIncome").textContent=tl(incomeToday()-expensesToday());
+ $("dailyTotal").textContent=tl(incomeToday()-expensesToday());
+}
+function fmt(sec){sec=Math.max(0,Math.ceil(sec));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(n=>String(n).padStart(2,"0")).join(":")}
+function renderRooms(){
+ $("roomGrid").innerHTML=db.rooms.map(r=>{
+  const left=r.active?(r.end-Date.now())/1000:0;
+  const cls=!r.active?"free":left<=300?"warn":"busy";
+  return `<div class="room ${cls} ${selected===r.id?"selected":""}" onclick="selectRoom(${r.id})">
+   <div class="screen"></div><div class="room-name">${roomLabel(r)}</div>
+   <div class="room-status">${r.active?"DOLU":"BOŞ"}</div>
+   ${r.active?`<div class="room-time" id="timer-${r.id}">${fmt(left)}</div>`:""}
+  </div>`;
+ }).join("");
+}
+function renderSelected(){
+ const r=room(selected);$("selectedName").textContent=roomLabel(r);
+ if(!r.active){
+  $("selectedInfo").innerHTML=`<div class="info-line"><span>Durum</span><strong style="color:#45d18f">BOŞ</strong></div><div class="info-line"><span>Saatlik tarife</span><strong>${tl(db.rates[r.type])}</strong></div>`;
+ }else{
+  const elapsed=Math.max(0,(Date.now()-r.start)/60000);
+  const remaining=Math.max(0,(r.end-Date.now())/60000);
+  const sum=adisyonTotal(r);
+  $("selectedInfo").innerHTML=`
+   <div class="info-line"><span>Durum</span><strong style="color:#ff737e">DOLU</strong></div>
+   <div class="info-line"><span>Başlama saati</span><strong>${new Date(r.start).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}</strong></div>
+   <div class="info-line"><span>Tarife</span><strong>${r.type} / ${tl(r.rate)} saatlik</strong></div>
+   <div class="info-line"><span>Kişi sayısı</span><strong>${r.people}</strong></div>
+   <div class="info-line"><span>Geçen süre</span><strong>${Math.floor(elapsed)} dk</strong></div>
+   <div class="info-line"><span>Kalan süre</span><strong id="selectedRemaining">${fmt((r.end-Date.now())/1000)}</strong></div>
+   <div class="info-line"><span>Adisyon</span><strong>${tl(sum)}</strong></div>`;
+ }
+ $("selectedAdisyon").textContent=tl(r.active?adisyonTotal(r):0);
+}
+function selectRoom(id){
+ selected=id;
+ render();
+ showRoomDetails(id);
+}
+function showRoomDetails(id){
+ const r=room(id);
+ if(!r)return;
+ if(!r.active){
+  openModal(roomLabel(r),`
+   <div class="info-line"><span>Durum</span><strong style="color:#45d18f">BOŞ</strong></div>
+   <div class="info-line"><span>Oda türü</span><strong>${r.type}</strong></div>
+   <div class="info-line"><span>Saatlik ücret</span><strong>${tl(db.rates[r.type])}</strong></div>
+   <div class="modal-actions">
+    <button class="green" onclick="closeModal();openSelectedRoom()">ODA AÇ</button>
+   </div>`);
+ }else{
+  const elapsed=Math.max(0,(Date.now()-r.start)/60000);
+  const left=Math.max(0,(r.end-Date.now())/1000);
+  openModal(roomLabel(r),`
+   <div class="info-line"><span>Durum</span><strong style="color:#ff737e">DOLU</strong></div>
+   <div class="info-line"><span>Başlama saati</span><strong>${new Date(r.start).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}</strong></div>
+   <div class="info-line"><span>Tarife</span><strong>${r.type} / ${tl(r.rate)} saatlik</strong></div>
+   <div class="info-line"><span>Kişi sayısı</span><strong>${r.people}</strong></div>
+   <div class="info-line"><span>Geçen süre</span><strong>${Math.floor(elapsed)} dakika</strong></div>
+   <div class="info-line"><span>Kalan süre</span><strong>${fmt(left)}</strong></div>
+   <div class="info-line"><span>Adisyon</span><strong>${tl(adisyonTotal(r))}</strong></div>
+   <div class="modal-actions">
+    <button class="blue" onclick="closeModal();extendSelected()">SÜRE EKLE</button>
+    <button class="yellow" onclick="closeModal();moveSelected()">ODA TAŞI</button>
+    <button onclick="closeModal();addAdisyon()">ADİSYON EKLE</button>
+    <button class="red" onclick="closeModal();closeSelected(false)">HESAP KES</button>
+   </div>`);
+ }
+}
+function openSelectedRoom(){
+ const r=room(selected);if(r.active)return toast("Bu oda zaten açık.");
+ openModal("roomOpenModal",`<label>Süre (dakika)</label><input id="openMinutes" type="number" min="1" value="60"><label>Kişi sayısı</label><input id="openPeople" type="number" min="1" max="20" value="1"><label>Tarife</label><select id="openRate"><option value="${r.type}">${r.type} - ${tl(db.rates[r.type])}/saat</option></select><label>Ödeme yöntemi</label><select id="openPayment"><option value="Nakit">Nakit</option><option value="IBAN">IBAN</option><option value="Kart">Kart</option></select><div class="modal-actions"><button class="green" onclick="confirmOpen()">Odayı Aç</button></div>`);
+}
+function confirmOpen(){
+ const r=room(selected),mins=Number($("openMinutes").value),people=Number($("openPeople").value),payment=$("openPayment").value;
+ if(r.active||!Number.isFinite(mins)||mins<=0||mins>1440||!Number.isInteger(people)||people<1||people>20)return toast("Süre veya kişi sayısı geçersiz.");
+ if(!["Nakit","IBAN","Kart"].includes(payment))return toast("Ödeme yöntemini seç.");
+ r.active=true;r.start=Date.now();r.end=Date.now()+mins*60000;r.people=people;r.rate=db.rates[r.type];r.payment=payment;r.adisyon=[];r.alerts=[];
+ addHistory(`${roomLabel(r)} açıldı • ${people} kişi • ${mins} dakika • Ödeme: ${payment}`);
+ save();closeModal();render();toast("Oda açıldı.");
+}
+function extendSelected(){
+ const r=room(selected);if(!r.active)return toast("Önce odayı aç.");
+ openModal("Süre Ekle",`<label>Eklenecek dakika</label><input id="extendMinutes" type="number" min="1" value="30"><div class="modal-actions"><button onclick="confirmExtend()">Süreyi Ekle</button></div>`);
+}
+function confirmExtend(){
+ const r=room(selected),m=Number($("extendMinutes").value);
+ if(!r.active||!Number.isFinite(m)||m<=0||m>1440)return toast("Geçerli dakika gir.");
+ r.end=Math.max(Date.now(),r.end)+m*60000;r.alerts=[];
+ addHistory(`${roomLabel(r)} süresine ${m} dakika eklendi`);save();closeModal();render();
+}
+function moveSelected(){
+ const r=room(selected);if(!r.active)return toast("Taşımak için oda açık olmalı.");
+ const opts=db.rooms.filter(x=>!x.active&&x.id!==r.id).map(x=>`<option value="${x.id}">${roomLabel(x)}</option>`).join("");
+ if(!opts)return toast("Boş oda bulunamadı.");
+ openModal("Oda Taşı",`<p>${roomLabel(r)} oturumunu hangi odaya taşıyalım?</p><select id="moveTarget">${opts}</select><div class="modal-actions"><button onclick="confirmMove()">Taşı</button></div>`);
+}
+function confirmMove(){
+ const old=room(selected),target=room($("moveTarget").value);
+ if(!old.active||!target||target.active)return toast("Hedef oda uygun değil.");
+ target.active=true;target.start=old.start;target.end=old.end;target.people=old.people;target.rate=old.rate;target.payment=old.payment||"Nakit";target.adisyon=old.adisyon;target.alerts=old.alerts;
+ old.active=false;old.start=0;old.end=0;old.adisyon=[];old.alerts=[];
+ addHistory(`${roomLabel(old)} oturumu ${roomLabel(target)} odasına taşındı`);
+ selected=target.id;save();closeModal();render();toast("Oda taşındı.");
+}
+function adisyonTotal(r){return (r.adisyon||[]).reduce((s,x)=>s+x.price*x.qty,0)}
+function closeSelected(free){
+ const r=room(selected);if(!r.active)return toast("Bu oda zaten boş.");
+ const mins=Math.max(0,(Date.now()-r.start)/60000);
+ const roomFee=Math.ceil(mins/60*r.rate);
+ const food=adisyonTotal(r),total=roomFee+food;
+ openModal(free?"Ücretsiz Kapat":"Hesap Kes",`
+ <div class="info-line"><span>Oda</span><strong>${roomLabel(r)}</strong></div>
+ <div class="info-line"><span>Oda kullanım bedeli</span><strong>${tl(roomFee)}</strong></div>
+ <div class="info-line"><span>Adisyon toplamı</span><strong>${tl(food)}</strong></div>
+ <div class="info-line"><span>Genel toplam</span><strong style="color:#42c5ff">${tl(total)}</strong></div>
+ ${free?'<p class="muted">Ücretsiz kapatılırsa bu oturum için gelir kaydı oluşturulmaz.</p>':''}
+ <div class="modal-actions"><button class="${free?"yellow":"red"}" onclick="confirmClose(${free})">${free?"Ücretsiz Kapat":"Hesabı Kes"}</button></div>`);
+}
+function confirmClose(free){
+ const r=room(selected),mins=Math.max(0,(Date.now()-r.start)/60000),fee=Math.ceil(mins/60*r.rate),food=adisyonTotal(r),total=fee+food;
+ if(!free&&total>0)addCash("Gelir",total,`${roomLabel(r)} hesap tahsilatı (oda ${tl(fee)} + adisyon ${tl(food)})`,r.payment||"Nakit");
+ addHistory(`${roomLabel(r)} ${free?"ücretsiz kapatıldı":"hesabı kesildi • "+tl(total)+" • Ödeme: "+(r.payment||"Nakit")}`);
+ r.active=false;r.start=0;r.end=0;r.adisyon=[];r.alerts=[];save();closeModal();render();toast("Oda kapatıldı.");
+}
+function addAdisyon(){
+ const r=room(selected);if(!r.active)return toast("Adisyon eklemek için oda açık olmalı.");
+ const opts=db.products.map(p=>`<option value="${p.id}">${esc(p.name)} - ${tl(p.price)}</option>`).join("");
+ if(!opts)return toast("Önce ayarlardan ürün ekle.");
+ openModal("Adisyon Ekle",`<label>Ürün</label><select id="adProduct">${opts}</select><label>Adet</label><input id="adQty" type="number" min="1" value="1"><div class="modal-actions"><button onclick="confirmAdisyon()">Adisyona Ekle</button></div>`);
+}
+function confirmAdisyon(){
+ const r=room(selected),p=db.products.find(x=>x.id===Number($("adProduct").value)),qty=Number($("adQty").value);
+ if(!r.active||!p||!Number.isInteger(qty)||qty<1||qty>100)return toast("Ürün veya adet geçersiz.");
+ r.adisyon.push({productId:p.id,name:p.name,price:p.price,qty});
+ addHistory(`${roomLabel(r)} adisyonuna ${p.name} x${qty} eklendi`);save();closeModal();render();toast("Adisyon eklendi.");
+}
+function openModal(title,content){
+ $("modalTitle").textContent=title;$("modalContent").innerHTML=content||"";$("modalBackdrop").style.display="flex";
+}
+function closeModal(){$("modalBackdrop").style.display="none"}
+function backdropClose(e){if(e.target===$("modalBackdrop"))closeModal()}
+function openMenu(){
+ openModal("MARATON KAFE MENÜ",`<div class="menu-grid">
+ <button onclick="closeModal();openReports()">▥ Raporlama</button>
+ <button onclick="closeModal();openProducts()">🍔 Ürün Yönetimi</button>
+ <button onclick="closeModal();openCash()">₺ Kasa Yönetimi</button>
+ <button onclick="closeModal();openSettings()">⚙ Fiyat ve Ses Ayarları</button>
+ <button onclick="closeModal();exportBackup()">Yedek Al</button>
+ <button class="red" onclick="closeModal();logout()">Çıkış Yap</button>
+ </div>`);
+}
+function openReports(){
+ const day=todayCash(),inc=day.filter(x=>x.type!=="Gider").reduce((s,x)=>s+x.amount,0),out=day.filter(x=>x.type==="Gider").reduce((s,x)=>s+x.amount,0);
+ openModal("GÜNLÜK RAPOR",`<div class="info-line"><span>Gelir</span><strong>${tl(inc)}</strong></div><div class="info-line"><span>Gider</span><strong>${tl(out)}</strong></div><div class="info-line"><span>Net</span><strong>${tl(inc-out)}</strong></div><div class="info-line"><span>Oda oturumları</span><strong>${db.cash.filter(x=>x.day===new Date().toLocaleDateString("tr-TR")&&x.note.includes("hesap tahsilatı")).length}</strong></div>`);
+}
+function openProducts(){
+ const rows=db.products.map(p=>`<div class="product-row"><div><b>${esc(p.name)}</b><small>${tl(p.price)}</small></div><div><button onclick="editProduct(${p.id})">Düzenle</button> <button class="red" onclick="deleteProduct(${p.id})">Sil</button></div></div>`).join("");
+ openModal("ÜRÜN YÖNETİMİ",`${rows}<hr style="border-color:#254463"><label>Ürün adı</label><input id="newProductName"><label>Fiyat (TL)</label><input id="newProductPrice" type="number" min="0"><input id="editProductId" type="hidden"><button onclick="saveProduct()">Ürünü Kaydet</button>`);
+}
+function saveProduct(){
+ const name=$("newProductName").value.trim(),price=Number($("newProductPrice").value),id=Number($("editProductId").value);
+ if(!name||!Number.isFinite(price)||price<0)return toast("Ürün adı ve geçerli fiyat gir.");
+ if(id){const p=db.products.find(x=>x.id===id);if(p){p.name=name;p.price=price}}
+ else db.products.push({id:db.nextProduct++,name,price});
+ save();addHistory(`${name} ürün listesine kaydedildi`);openProducts();toast("Ürün kaydedildi.");
+}
+function editProduct(id){
+ const p=db.products.find(x=>x.id===id);openProducts();
+ $("newProductName").value=p.name;$("newProductPrice").value=p.price;$("editProductId").value=id;
+}
+function deleteProduct(id){if(!confirm("Ürün silinsin mi?"))return;db.products=db.products.filter(x=>x.id!==id);save();openProducts()}
+function openCash(){
+ const rows=db.cash.slice(0,50).map((x,i)=>`<div class="cash-row"><div>${esc(x.note)}<small>${new Date(x.time).toLocaleString("tr-TR")} • ${x.type}${x.payment?" • "+esc(x.payment):""}</small></div><b>${tl(x.amount)}</b><button class="red" onclick="deleteCash(${i})">Sil</button></div>`).join("");
+ openModal("KASA YÖNETİMİ",`<div class="info-line"><span>Bugünkü net</span><strong>${tl(incomeToday()-expensesToday())}</strong></div><label>İşlem türü</label><select id="manualType"><option>Gelir</option><option>Gider</option></select><label>Tutar</label><input id="manualAmount" type="number" min="0" placeholder="TL"><label>Açıklama</label><input id="manualNote" placeholder="Açıklama"><button onclick="manualCash()">İşlemi Kaydet</button><hr style="border-color:#254463">${rows||'<p class="muted">Henüz kasa işlemi yok.</p>'}`);
+}
+function manualCash(){
+ const amount=Number($("manualAmount").value),note=$("manualNote").value.trim(),type=$("manualType").value;
+ if(!Number.isFinite(amount)||amount<=0||!note)return toast("Tutar ve açıklama gir.");
+ addCash(type,amount,note);addHistory(`Kasaya ${type.toLowerCase()} kaydedildi: ${note} (${tl(amount)})`);render();openCash();
+}
+function openSettings(){
+ openModal("AYARLAR",`<h3>Oda saatlik tarifeleri</h3>
+ <label>VIP (TL/saat)</label><input id="rateVIP" type="number" min="0" value="${db.rates.VIP}">
+ <label>NORMAL (TL/saat)</label><input id="rateNORMAL" type="number" min="0" value="${db.rates.NORMAL}">
+ <label>LOCA (TL/saat)</label><input id="rateLOCA" type="number" min="0" value="${db.rates.LOCA}">
+ <button onclick="saveRates()">Tarifeleri Kaydet</button><hr style="border-color:#254463">
+ <h3>Sesli uyarılar</h3>
+ <label>5 dakika kala</label><textarea id="voice5">${esc(db.voice.m5)}</textarea><label>1 dakika kala</label><textarea id="voice1">${esc(db.voice.m1)}</textarea><label>Süre bitince</label><textarea id="voice0">${esc(db.voice.m0)}</textarea>
+ <label>Ses seviyesi</label><input id="voiceVol" type="range" min="0" max="1" step=".1" value="${db.voice.v}">
+ <label>Konuşma hızı</label><input id="voiceRate" type="range" min=".7" max="1.5" step=".1" value="${db.voice.rate}">
+ <label><input id="voiceE5" type="checkbox" ${db.voice.e5?"checked":""} style="width:auto"> 5 dakika kala anons</label>
+ <label><input id="voiceE1" type="checkbox" ${db.voice.e1?"checked":""} style="width:auto"> 1 dakika kala anons</label>
+ <label><input id="voiceE0" type="checkbox" ${db.voice.e0?"checked":""} style="width:auto"> Süre bitince anons</label>
+ <div class="modal-actions"><button onclick="saveVoice()">Ses Ayarlarını Kaydet</button><button class="green" onclick="testVoice()">Ses Testi</button></div>
+ <hr style="border-color:#254463"><button class="gray" onclick="exportBackup()">Verileri Yedekle</button> <button class="gray" onclick="importBackup()">Yedek Yükle</button>`);
+}
+function saveRates(){
+ ["VIP","NORMAL","LOCA"].forEach(t=>{const n=Number($("rate"+t).value);if(Number.isFinite(n)&&n>=0)db.rates[t]=n});
+ save();addHistory("Oda tarifeleri güncellendi");toast("Tarifeler kaydedildi.");
+}
+function saveVoice(){
+ db.voice.m5=$("voice5").value;db.voice.m1=$("voice1").value;db.voice.m0=$("voice0").value;
+ db.voice.v=Number($("voiceVol").value);db.voice.rate=Number($("voiceRate").value);
+ db.voice.e5=$("voiceE5").checked;db.voice.e1=$("voiceE1").checked;db.voice.e0=$("voiceE0").checked;
+ save();toast("Ses ayarları kaydedildi.");
+}
+function say(text){
+ if(!("speechSynthesis" in window)){toast("Bu tarayıcı sesli konuşmayı desteklemiyor.");return}
+ queue.push(text);playQueue();
+}
+function playQueue(){
+ if(speaking||!queue.length)return;
+ speaking=true;const u=new SpeechSynthesisUtterance(queue.shift());
+ u.lang="tr-TR";u.volume=db.voice.v;u.rate=db.voice.rate;
+ u.onend=u.onerror=()=>{speaking=false;playQueue()};
+ speechSynthesis.speak(u);
+}
+function testVoice(){saveVoice();say("Maraton Kafe ses sistemi test ediliyor. Hoparlör kontrolü başarılı.")}
+function openAdisyonList(){
+ const active=db.rooms.filter(r=>r.active);
+ const html=active.map(r=>`<h3>${roomLabel(r)}</h3>${r.adisyon.length?r.adisyon.map(a=>`<div class="product-row"><span>${esc(a.name)} x${a.qty}</span><b>${tl(a.price*a.qty)}</b></div>`).join(""):'<p class="muted">Adisyon yok</p>'}`).join("");
+ openModal("AKTİF ADİSYONLAR",html||"Şu anda açık oda yok.");
+}
+function exportBackup(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="maraton-kafe-yedek.json";a.click();URL.revokeObjectURL(a.href);toast("Yedek dosyası indirildi.");
+}
+function importBackup(){
+ const inp=document.createElement("input");inp.type="file";inp.accept=".json";
+ inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!Array.isArray(x.rooms)||x.rooms.length!==18||!Array.isArray(x.products)||!Array.isArray(x.cash))throw 0;db=x;save();render();toast("Yedek yüklendi.");}catch(e){toast("Yedek dosyası geçersiz.");}};rd.readAsText(f)};inp.click();
+}
+function clearHistory(){if(!confirm("İşlem geçmişi silinsin mi?"))return;db.history=[];save();renderHistory()}
+function renderHistory(){
+ $("historyList").innerHTML=db.history.slice(0,100).map(x=>`<div class="history-row"><time>${new Date(x.time).toLocaleTimeString("tr-TR")}</time>${esc(x.text)}</div>`).join("")||'<p class="muted">Henüz işlem yok.</p>';
+}
+
+function getDisplayData(){
+ return {rooms:db.rooms.map(r=>({
+  id:r.id,label:roomLabel(r),active:r.active,
+  remaining:r.active?Math.max(0,Math.ceil((r.end-Date.now())/1000)):0
+ }))};
+}
+function openDisplayScreen(){
+ const w=window.open("","_blank");
+ if(!w){toast("Yeni sekme açılamadı. Chrome açılır pencere iznini kontrol et.");return;}
+ const displayHTML=`<!doctype html><html lang="tr"><head><meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>MARATON KAFE - Oda Ekranı</title>
+ <style>
+ *{box-sizing:border-box}body{margin:0;background:#071426;color:#eaf3ff;font-family:Arial,sans-serif;padding:24px}
+ header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #254463;padding-bottom:18px;gap:12px}
+ h1{margin:0;font-size:clamp(22px,4vw,38px);letter-spacing:2px}h1 span{color:#36bafa}
+ #clock{font-size:clamp(18px,3vw,28px);color:#b9d7ee;font-weight:bold}
+ .subtitle{color:#9bb1c9;margin-top:6px;font-size:13px}
+ #grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:24px}
+ .room{background:#10243d;border:1px solid #254463;border-radius:12px;padding:18px;text-align:center}
+ .screen{height:12px;border-radius:8px;background:#20a66a;margin-bottom:14px}
+ .busy .screen{background:#c93645}.warn .screen{background:#d49a2e}
+ .name{font-weight:900;font-size:20px}.status{margin-top:9px;color:#9bb1c9;font-size:13px}
+ .timer{font-size:clamp(23px,4vw,32px);font-weight:900;color:#d9f2ff;margin-top:10px;font-variant-numeric:tabular-nums}
+ .free .timer{display:none}.free .status{color:#55d99a}
+ footer{margin-top:25px;text-align:center;color:#7894ae;font-size:12px}
+ @media(max-width:500px){body{padding:14px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.room{padding:12px}.name{font-size:16px}}
+ </style></head><body>
+ <header><div><h1>MARATON <span>KAFE</span></h1><div class="subtitle">ODA DURUM EKRANI</div></div><div id="clock">--:--:--</div></header>
+ <main id="grid"></main><footer>Oda durumları otomatik güncellenir.</footer>
+ <script>
+ function timeText(sec){sec=Math.max(0,Math.ceil(sec));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(n=>String(n).padStart(2,"0")).join(":")}
+ function update(){
+  document.getElementById("clock").textContent=new Date().toLocaleTimeString("tr-TR");
+  try{
+   if(!window.opener||window.opener.closed){document.querySelector("footer").textContent="Ana yönetim ekranı kapandı.";return}
+   const data=window.opener.getDisplayData();
+   document.getElementById("grid").innerHTML=data.rooms.map(r=>{
+    const cls=!r.active?"free":r.remaining<=300?"warn":"busy";
+    return '<section class="room '+cls+'"><div class="screen"></div><div class="name">'+r.label+'</div><div class="status">'+(r.active?"DOLU":"BOŞ")+'</div><div class="timer">'+(r.active?timeText(r.remaining):"")+'</div></section>';
+   }).join("");
+  }catch(e){document.querySelector("footer").textContent="Canlı veri alınamadı. Yönetim ekranını açık tutun."}
+ }
+ update();setInterval(update,1000);
+ <\/script></body></html>`;
+ w.document.open();w.document.write(displayHTML);w.document.close();
+}
+
+function logout(){if(!confirm("Oturumu kapatmak istiyor musun?"))return;$("app").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""}
+function tick(){
+ const now=Date.now();let changed=false;
+ db.rooms.forEach(r=>{
+  if(!r.active)return;
+  const left=r.end-now;
+  const checks=[
+   {t:300000,k:"5",on:db.voice.e5,msg:db.voice.m5},
+   {t:60000,k:"1",on:db.voice.e1,msg:db.voice.m1},
+   {t:0,k:"0",on:db.voice.e0,msg:db.voice.m0}
+  ];
+  checks.forEach(c=>{if(left<=c.t&&!r.alerts.includes(c.k)){r.alerts.push(c.k);changed=true;if(c.on)say(roomLabel(r)+". "+c.msg)}});
+  const timer=$("timer-"+r.id);if(timer)timer.textContent=fmt(left);
+  if(left<=0){r.active=false;r.start=0;r.end=0;r.alerts=[];addHistory(`${roomLabel(r)} süresi sona erdi; oda otomatik boşaltıldı.`);changed=true}
+ });
+ if(changed)save();
+ if(!$("app").classList.contains("hidden")){renderSelected();if(changed)render()}
+}
+function openReports(){openReportsImpl()}
+function openReportsImpl(){
+ const day=todayCash(),inc=day.filter(x=>x.type!=="Gider").reduce((s,x)=>s+x.amount,0),out=day.filter(x=>x.type==="Gider").reduce((s,x)=>s+x.amount,0);
+ openModal("RAPORLAMA",`<div class="info-line"><span>Bugünkü gelir</span><strong>${tl(inc)}</strong></div><div class="info-line"><span>Bugünkü gider</span><strong>${tl(out)}</strong></div><div class="info-line"><span>Net kasa</span><strong>${tl(inc-out)}</strong></div><h3>İşlem dökümü</h3>${day.slice(0,30).map(x=>`<div class="cash-row"><span>${esc(x.note)}<small>${x.type} • ${new Date(x.time).toLocaleTimeString("tr-TR")}</small></span><b>${tl(x.amount)}</b><button class="red" onclick="deleteCash(${db.cash.indexOf(x)})">Sil</button></div>`).join("")}`);
+}
+function openProducts(){openProductsImpl()}
+function openProductsImpl(){
+ const rows=db.products.map(p=>`<div class="product-row"><div><b>${esc(p.name)}</b><small>${tl(p.price)}</small></div><div><button onclick="editProduct(${p.id})">Düzenle</button> <button class="red" onclick="deleteProduct(${p.id})">Sil</button></div></div>`).join("");
+ openModal("ÜRÜN YÖNETİMİ",`${rows}<hr style="border-color:#254463"><label>Ürün adı</label><input id="newProductName"><label>Fiyat (TL)</label><input id="newProductPrice" type="number" min="0"><input id="editProductId" type="hidden"><button onclick="saveProduct()">Ürünü Kaydet</button>`);
+}
+function openCash(){openCashImpl()}
+function openCashImpl(){
+ const rows=db.cash.slice(0,50).map((x,i)=>`<div class="cash-row"><div>${esc(x.note)}<small>${new Date(x.time).toLocaleString("tr-TR")} • ${x.type}${x.payment?" • "+esc(x.payment):""}</small></div><b>${tl(x.amount)}</b><button class="red" onclick="deleteCash(${i})">Sil</button></div>`).join("");
+ openModal("KASA YÖNETİMİ",`<div class="info-line"><span>Bugünkü net</span><strong>${tl(incomeToday()-expensesToday())}</strong></div><label>İşlem türü</label><select id="manualType"><option>Gelir</option><option>Gider</option></select><label>Tutar</label><input id="manualAmount" type="number" min="0"><label>Açıklama</label><input id="manualNote"><button onclick="manualCash()">Kaydet</button><hr style="border-color:#254463">${rows}`);
+}
+function openSettings(){openSettingsImpl()}
+function openSettingsImpl(){openSettingsOriginal()}
+function openSettingsOriginal(){
+ // Ayar penceresini yeniden kullan.
+ const r=db.rates,v=db.voice;
+ openModal("AYARLAR",`<h3>Tarifeler</h3><label>VIP</label><input id="rateVIP" type="number" value="${r.VIP}"><label>NORMAL</label><input id="rateNORMAL" type="number" value="${r.NORMAL}"><label>LOCA</label><input id="rateLOCA" type="number" value="${r.LOCA}"><button onclick="saveRates()">Tarifeleri Kaydet</button><hr style="border-color:#254463"><h3>Sesli uyarı metinleri</h3><label>5 dakika kala</label><textarea id="voice5">${esc(v.m5)}</textarea><label>1 dakika kala</label><textarea id="voice1">${esc(v.m1)}</textarea><label>Süre bitince</label><textarea id="voice0">${esc(v.m0)}</textarea><label>Ses seviyesi</label><input id="voiceVol" type="range" min="0" max="1" step=".1" value="${v.v}"><label>Konuşma hızı</label><input id="voiceRate" type="range" min=".7" max="1.5" step=".1" value="${v.rate}"><label><input id="voiceE5" type="checkbox" style="width:auto" ${v.e5?"checked":""}> 5 dk kala</label><label><input id="voiceE1" type="checkbox" style="width:auto" ${v.e1?"checked":""}> 1 dk kala</label><label><input id="voiceE0" type="checkbox" style="width:auto" ${v.e0?"checked":""}> Süre bitince</label><div class="modal-actions"><button onclick="saveVoice()">Kaydet</button><button class="green" onclick="testVoice()">Ses Testi</button></div><hr style="border-color:#254463"><button class="gray" onclick="exportBackup()">Yedek Al</button><button class="gray" onclick="importBackup()">Yedek Yükle</button>`);
+}
+function openModalRoute(which){
+ if(which==="menu")openMenu();
+ if(which==="reports")openReportsImpl();
+ if(which==="adisyon")openAdisyonList();
+ if(which==="display")openDisplayScreen();
+ if(which==="support")openSupport();
+ if(which==="settings")openSettingsOriginal();
+}
+$("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal()});
+/* Üst butonları ve menü */
+document.querySelectorAll(".top-actions button").forEach((b,i)=>b.onclick=()=>openModalRoute(["settings","reports","adisyon","display","menu"][i]));
+setInterval(tick,1000);
+</script>
+</body>
+</html>
